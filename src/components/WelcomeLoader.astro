@@ -13,13 +13,48 @@ import WelcomeCalligraphy from './WelcomeCalligraphy.astro';
   </div>
 </div>
 
+<script is:inline>
+  (function () {
+    var WELCOME_PLAYED_KEY = 'portfolio_welcome_played';
+    try {
+      var played = localStorage.getItem(WELCOME_PLAYED_KEY);
+      if (played === null) {
+        localStorage.setItem(WELCOME_PLAYED_KEY, 'false');
+      } else if (played === 'true') {
+        var loader = document.getElementById('welcome-loader');
+        if (loader) {
+          loader.dataset.done = 'true';
+          loader.style.display = 'none';
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
+
 <script>
+  const WELCOME_PLAYED_KEY = 'portfolio_welcome_played';
+
+  function hasWelcomePlayed(): boolean {
+    try {
+      return localStorage.getItem(WELCOME_PLAYED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  function markWelcomePlayed(played: boolean) {
+    try {
+      localStorage.setItem(WELCOME_PLAYED_KEY, played ? 'true' : 'false');
+    } catch {}
+  }
+
   function dismissWelcomeLoader() {
     const loader = document.getElementById('welcome-loader');
     if (!loader) return;
 
     if (loader.dataset.done === 'true') return;
     loader.dataset.done = 'true';
+    markWelcomePlayed(true);
 
     // Unlock scrolling immediately
     document.documentElement.style.overflow = '';
@@ -43,6 +78,16 @@ import WelcomeCalligraphy from './WelcomeCalligraphy.astro';
   function initWelcomeLoader() {
     const loader = document.getElementById('welcome-loader');
     if (!loader || loader.dataset.done === 'true') return;
+
+    if (hasWelcomePlayed()) {
+      loader.dataset.done = 'true';
+      loader.style.display = 'none';
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      return;
+    }
+
+    markWelcomePlayed(false);
 
     // Prevent scrolling while welcome loader is active
     document.documentElement.style.overflow = 'hidden';
