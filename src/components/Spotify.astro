@@ -8,6 +8,7 @@ const playlist = [
   'https://open.spotify.com/embed/track/3snOK8WsuftpvpDKGKhxfZ?utm_source=generator&si=1a818ea45c104977&theme=0',
   'https://open.spotify.com/embed/track/7fyiYhn7STpHvT5g0lbncC?utm_source=generator&si=843b98c0291d4051&theme=0',
   'https://open.spotify.com/embed/track/4AoQVhME8Ko6LNm4lV2wwQ?utm_source=generator&si=e6571a456ad74a95&theme=0',
+  'https://open.spotify.com/embed/track/2I1PH3gryNuaFkrGV4orCZ?utm_source=generator&si=024413d3c29d4ce5&theme=0',
 ];
 
 const initialTrack = playlist[Math.floor(Math.random() * playlist.length)];
@@ -21,7 +22,7 @@ const initialTrack = playlist[Math.floor(Math.random() * playlist.length)];
     </div>
     <button
       id="shuffle-track-btn"
-      class="text-[12px] leading-[18px] tracking-[0.01em] font-medium text-text-muted hover:text-text-primary flex items-center gap-1.5 transition-colors tactile-btn px-3 py-1.5 rounded-full border border-neutral-200/70 bg-surface shadow-[0_2px_0_#e5e7eb] cursor-pointer"
+      class="text-[12px] leading-[18px] tracking-[0.01em] font-medium text-text-muted hover:text-text-primary flex items-center gap-1.5 transition-colors tactile-btn px-3 py-1.5 rounded-full border border-neutral-200/70 dark:border-neutral-800 bg-surface shadow-[0_2px_0_#e5e7eb] dark:shadow-[0_2px_0_#303038] cursor-pointer"
       title="Randomize track"
     >
       <span class="material-symbols-outlined text-[15px] transition-transform" id="shuffle-icon">shuffle</span>
@@ -29,35 +30,48 @@ const initialTrack = playlist[Math.floor(Math.random() * playlist.length)];
     </button>
   </div>
 
-  <iframe
-    id="spotify-iframe"
-    title="Spotify Track Player"
-    data-testid="embed-iframe"
-    class="border-0 rounded-xl"
-    src={initialTrack}
-    width="100%"
-    height="250"
-    allowfullscreen=""
-    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-    loading="lazy"
-  ></iframe>
+  <div class="w-full overflow-hidden rounded-xl bg-[#121212]">
+    <iframe
+      id="spotify-iframe"
+      title="Spotify Track Player"
+      data-testid="embed-iframe"
+      data-playlist={JSON.stringify(playlist)}
+      class="border-0 rounded-xl block w-full bg-[#121212]"
+      style="color-scheme: dark; background-color: #121212;"
+      src={initialTrack}
+      width="100%"
+      height="232"
+      allowfullscreen=""
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="lazy"
+    ></iframe>
+  </div>
 </section>
 
 <script>
-  const playlist: string[] = [
-    'https://open.spotify.com/embed/track/3en2lZzcpnsHSFFWDErrll?utm_source=generator&si=c5b587cd6d3c4c06&theme=0',
-    'https://open.spotify.com/embed/track/0VjIjW4GlUZAMYd2vXMi3b?utm_source=generator&si=14084024fcf84ced&theme=0',
-    'https://open.spotify.com/embed/track/7MXVkk9YMctZqd1Srtv4MB?utm_source=generator&si=7396195551514cfd&theme=0',
-    'https://open.spotify.com/embed/track/5M7HgXGzRMi2KJ6w3tmfob?utm_source=generator&si=7d4b1d42422b4a00&theme=0',
-    'https://open.spotify.com/embed/track/3snOK8WsuftpvpDKGKhxfZ?utm_source=generator&si=1a818ea45c104977&theme=0',
-    'https://open.spotify.com/embed/track/7fyiYhn7STpHvT5g0lbncC?utm_source=generator&si=843b98c0291d4051&theme=0',
-    'https://open.spotify.com/embed/track/4AoQVhME8Ko6LNm4lV2wwQ?utm_source=generator&si=e6571a456ad74a95&theme=0',
-  ];
+  let iframeScrollTimer = 0;
 
   function setupSpotifyShuffle() {
     const iframe = document.getElementById('spotify-iframe') as HTMLIFrameElement | null;
     const shuffleBtn = document.getElementById('shuffle-track-btn');
     const shuffleIcon = document.getElementById('shuffle-icon');
+    const playlist: string[] = iframe?.dataset.playlist ? JSON.parse(iframe.dataset.playlist) : [];
+
+    // Prevent the Spotify iframe from swallowing wheel scroll when pointer passes over it mid-scroll
+    if (iframe && !iframe.dataset.scrollPassBound) {
+      iframe.dataset.scrollPassBound = 'true';
+      window.addEventListener(
+        'scroll',
+        () => {
+          iframe.style.pointerEvents = 'none';
+          window.clearTimeout(iframeScrollTimer);
+          iframeScrollTimer = window.setTimeout(() => {
+            iframe.style.pointerEvents = '';
+          }, 160);
+        },
+        { passive: true }
+      );
+    }
 
     function pickRandomTrack() {
       if (!iframe || playlist.length <= 1) return;

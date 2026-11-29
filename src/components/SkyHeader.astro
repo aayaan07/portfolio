@@ -15,7 +15,7 @@ const { height = "210px", dotSize = 3 } = Astro.props;
 >
   <canvas
     class="sky-canvas"
-    aria-label="Interactive monochrome dotted sky with 1.4x larger clouds, small moon, and birds"
+    aria-label="Interactive monochrome dotted sky with clouds, birds, and clickable sun/moon theme toggle"
   ></canvas>
 </div>
 
@@ -53,6 +53,7 @@ const { height = "210px", dotSize = 3 } = Astro.props;
 
 <script>
   import { playTapSound } from '../utils/sound';
+  import { getTheme, toggleThemeFromPoint } from '../utils/theme';
 
   const BAYER_8X8 = [
     [ 0, 32,  8, 40,  2, 34, 10, 42],
@@ -77,24 +78,27 @@ const { height = "210px", dotSize = 3 } = Astro.props;
     const offCanvas = document.createElement("canvas");
     const offCtx = offCanvas.getContext("2d", { willReadFrequently: true })!;
 
-    const moonCanvas = document.createElement("canvas");
-    const moonCtx = moonCanvas.getContext("2d")!;
+    const celestialCanvas = document.createElement("canvas");
+    const celestialCtx = celestialCanvas.getContext("2d")!;
 
     const CELL = Math.max(2, Number(wrapper.dataset.dotSize) || 3);
     let cols = 0;
     let rows = 0;
     let time = 0;
+    let isDark = getTheme() === "dark";
 
     const pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false };
 
-    // Small Moon
-    const moon = {
+    // Sun (light mode) / Moon (dark mode), each with 3 phases (0, 1, 2) before switching theme
+    const celestial = {
       x: 0,
       y: 0,
       r: 10.5,
-      phase: 0.35, // 0 = full, 0.35 = crescent, 0.58 = thin crescent
+      step: 0 as 0 | 1 | 2,
       pulse: 0
     };
+
+    const MOON_CUTOUTS = [0, 0.35, 0.58];
 
     interface Cloud {
       x: number;
@@ -119,6 +123,13 @@ const { height = "210px", dotSize = 3 } = Astro.props;
       targetY: number | null;
     }
 
+    interface Star {
+      x: number;
+      y: number;
+      phase: number;
+      speed: number;
+    }
+
     interface Ripple {
       x: number;
       y: number;
@@ -129,15 +140,16 @@ const { height = "210px", dotSize = 3 } = Astro.props;
 
     let clouds: Cloud[] = [];
     let birds: Bird[] = [];
+    let stars: Star[] = [];
     let ripples: Ripple[] = [];
     let draggedCloud: Cloud | null = null;
 
     function setupSky() {
-      moon.x = cols * 0.78;
-      moon.y = rows * 0.36;
-      moon.r = Math.max(9, Math.min(12, rows * 0.18));
+      celestial.x = cols * 0.78;
+      celestial.y = rows * 0.36;
+      celestial.r = Math.max(9, Math.min(12, rows * 0.18));
 
-      // 1.4x Larger Clouds (Previously rx: 13..21, ry: 5..7.5 -> Now rx: 18.2..29.4, ry: 7..10.5)
+      // 1.4x Larger Clouds
       clouds = [];
       const count = Math.max(5, Math.floor(cols / 62));
       for (let i = 0; i < count; i++) {
@@ -165,7 +177,7 @@ const { height = "210px", dotSize = 3 } = Astro.props;
         });
       }
 
-      // Pitch-Black Birds
+      // Birds
       birds = [];
       const birdCount = 11;
       for (let i = 0; i < birdCount; i++) {
@@ -181,6 +193,21 @@ const { height = "210px", dotSize = 3 } = Astro.props;
           targetY: null
         });
       }
+
+      // Subtle night stars (rendered only in dark mode)
+      stars = [];
+      const starCount = Math.max(14, Math.floor(cols / 18));
+      for (let i = 0; i < starCount; i++) {
+        const sx = Math.random() * cols;
+        const sy = rows * (0.08 + Math.random() * 0.72);
+        if (Math.hypot(sx - celestial.x, sy - celestial.y) < celestial.r * 2.6) continue;
+        stars.push({
+          x: sx,
+          y: sy,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.2
+        });
+      }
     }
 
     function resize() {
@@ -193,8 +220,8 @@ const { height = "210px", dotSize = 3 } = Astro.props;
       rows = Math.floor(h / CELL);
       offCanvas.width = cols;
       offCanvas.height = rows;
-      moonCanvas.width = cols;
-      moonCanvas.height = rows;
+      celestialCanvas.width = cols;
+      celestialCanvas.height = rows;
       setupSky();
     }
 
@@ -219,11 +246,11 @@ const { height = "210px", dotSize = 3 } = Astro.props;
         return;
       }
 
-      const onMoon = Math.hypot(cx - moon.x, cy - moon.y) <= moon.r + 3;
+      const onCelestial = Math.hypot(cx - celestial.x, cy - celestial.y) <= celestial.r + 5;
       const onCloud = clouds.some(
         (c) => Math.abs(cx - c.x) < c.rx && Math.abs(cy - c.y) < c.ry * 1.4
       );
-      canvas.style.cursor = onCloud ? "grab" : onMoon ? "pointer" : "default";
+      canvas.style.cursor = onCloud ? "grab" : onCelestial ? "pointer" : "default";
     });
 
     canvas.addEventListener("pointerleave", () => {
@@ -236,14 +263,26 @@ const { height = "210px", dotSize = 3 } = Astro.props;
       const cx = (e.clientX - rect.left) / CELL;
       const cy = (e.clientY - rect.top) / CELL;
 
-      // 1. Click Moon -> cycle crescent / full phase
-      if (Math.hypot(cx - moon.x, cy - moon.y) <= moon.r + 3) {
+      // 1. Click Sun / Moon -> cycle 3 phases, then toggle website theme spherically from its center
+      if (Math.hypot(cx - celestial.x, cy - celestial.y) <= celestial.r + 5) {
         playTapSound(0.5);
-        const phases = [0.35, 0, 0.58];
-        const curIdx = phases.indexOf(moon.phase);
-        moon.phase = phases[(curIdx + 1) % phases.length];
-        moon.pulse = 1;
-        ripples.push({ x: moon.x, y: moon.y, r: moon.r, alpha: 0.9, shade: 35 });
+        celestial.pulse = 1;
+        ripples.push({
+          x: celestial.x,
+          y: celestial.y,
+          r: celestial.r,
+          alpha: 0.9,
+          shade: isDark ? 215 : 35
+        });
+
+        if (celestial.step < 2) {
+          celestial.step = (celestial.step + 1) as 0 | 1 | 2;
+        } else {
+          celestial.step = 0;
+          const originX = rect.left + celestial.x * CELL;
+          const originY = rect.top + celestial.y * CELL;
+          toggleThemeFromPoint(originX, originY);
+        }
         return;
       }
 
@@ -258,12 +297,14 @@ const { height = "210px", dotSize = 3 } = Astro.props;
         }
       }
 
-      // 3. Click open sky -> attract birds
+      // 3. Click open sky -> ripple (and attract birds in daytime)
       playTapSound(0.42);
-      ripples.push({ x: cx, y: cy, r: 2, alpha: 0.75, shade: 80 });
-      for (const b of birds) {
-        b.targetX = cx + (Math.random() - 0.5) * 28;
-        b.targetY = cy + (Math.random() - 0.5) * 14;
+      ripples.push({ x: cx, y: cy, r: 2, alpha: 0.75, shade: isDark ? 190 : 80 });
+      if (!isDark) {
+        for (const b of birds) {
+          b.targetX = cx + (Math.random() - 0.5) * 28;
+          b.targetY = cy + (Math.random() - 0.5) * 14;
+        }
       }
     });
 
@@ -285,7 +326,7 @@ const { height = "210px", dotSize = 3 } = Astro.props;
       const pitch = Math.max(-0.4, Math.min(0.4, b.vy * 1.4)) * dir;
       c.rotate(pitch);
 
-      c.strokeStyle = "rgba(8, 8, 10, 0.98)";
+      c.strokeStyle = isDark ? "rgba(232, 232, 236, 0.95)" : "rgba(8, 8, 10, 0.98)";
       c.lineWidth = 1.3;
       c.lineCap = "round";
       c.lineJoin = "round";
@@ -299,31 +340,148 @@ const { height = "210px", dotSize = 3 } = Astro.props;
       c.quadraticCurveTo(s * 0.55, midWingY, s * 1.25, tipWingY);
       c.stroke();
 
-      c.fillStyle = "rgba(5, 5, 5, 1)";
+      c.fillStyle = isDark ? "rgba(242, 242, 245, 1)" : "rgba(5, 5, 5, 1)";
       c.fillRect(-0.9, -0.7, 1.8, 1.5);
       c.restore();
     }
 
-    function renderLoop() {
-      time += 0.025;
-      moon.pulse *= 0.92;
+    function drawSun(c: CanvasRenderingContext2D) {
+      const step = celestial.step;
+      const orbR = celestial.r * (0.86 + step * 0.05);
+      const haloR = celestial.r * (1.75 + step * 0.26 + celestial.pulse * 0.6);
 
+      const haloGrad = c.createRadialGradient(
+        celestial.x,
+        celestial.y,
+        orbR * 0.45,
+        celestial.x,
+        celestial.y,
+        haloR
+      );
+      haloGrad.addColorStop(0, `rgba(120, 120, 128, ${0.26 + step * 0.08})`);
+      haloGrad.addColorStop(1, "rgba(120, 120, 128, 0)");
+      c.fillStyle = haloGrad;
+      c.beginPath();
+      c.arc(celestial.x, celestial.y, haloR, 0, Math.PI * 2);
+      c.fill();
+
+      // Sun rays for phases 1 (8 short rays) and 2 (12 fuller rays)
+      if (step >= 1) {
+        const rayCount = step === 1 ? 8 : 12;
+        const innerR = orbR * 1.24;
+        const outerR = orbR * (step === 1 ? 1.62 : 1.86);
+        const rotOffset = time * 0.16;
+
+        c.strokeStyle = step === 1 ? "rgba(28, 28, 32, 0.9)" : "rgba(14, 14, 18, 0.96)";
+        c.lineWidth = step === 1 ? 1.05 : 1.2;
+        c.lineCap = "round";
+
+        for (let i = 0; i < rayCount; i++) {
+          const ang = rotOffset + (i / rayCount) * Math.PI * 2;
+          const pulseLen = i % 2 === 0 ? outerR : outerR * 0.9;
+          c.beginPath();
+          c.moveTo(celestial.x + Math.cos(ang) * innerR, celestial.y + Math.sin(ang) * innerR);
+          c.lineTo(celestial.x + Math.cos(ang) * pulseLen, celestial.y + Math.sin(ang) * pulseLen);
+          c.stroke();
+        }
+      }
+
+      // Solid Sun disc
+      const sunGrad = c.createRadialGradient(
+        celestial.x - orbR * 0.25,
+        celestial.y - orbR * 0.25,
+        1,
+        celestial.x,
+        celestial.y,
+        orbR
+      );
+      sunGrad.addColorStop(0, "rgba(48, 48, 54, 0.96)");
+      sunGrad.addColorStop(0.75, "rgba(26, 26, 30, 0.95)");
+      sunGrad.addColorStop(1, "rgba(12, 12, 16, 0.99)");
+      c.fillStyle = sunGrad;
+      c.beginPath();
+      c.arc(celestial.x, celestial.y, orbR, 0, Math.PI * 2);
+      c.fill();
+
+      // Subtle inner corona cut on phase 2 to distinguish peak solar phase
+      if (step === 2) {
+        c.strokeStyle = "rgba(150, 150, 158, 0.55)";
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.arc(celestial.x, celestial.y, orbR * 0.62, 0, Math.PI * 2);
+        c.stroke();
+      }
+    }
+
+    function drawMoon(c: CanvasRenderingContext2D) {
+      const moonPhase = MOON_CUTOUTS[celestial.step];
+      const r = celestial.r * (0.96 + celestial.pulse * 0.08);
+
+      // Crisp solid lunar disc (no wide dithered halo so there are zero ray-like dot spikes)
+      const moonGrad = c.createRadialGradient(
+        celestial.x - r * 0.28,
+        celestial.y - r * 0.28,
+        1,
+        celestial.x,
+        celestial.y,
+        r
+      );
+      moonGrad.addColorStop(0, "rgba(252, 252, 255, 1)");
+      moonGrad.addColorStop(0.72, "rgba(232, 232, 238, 0.99)");
+      moonGrad.addColorStop(1, "rgba(192, 192, 202, 0.98)");
+      c.fillStyle = moonGrad;
+      c.beginPath();
+      c.arc(celestial.x, celestial.y, r, 0, Math.PI * 2);
+      c.fill();
+
+      // Distinct lunar maria / craters so full moon reads cleanly as a moon
+      c.fillStyle = "rgba(118, 118, 128, 0.96)";
+      c.beginPath();
+      c.arc(celestial.x - r * 0.3, celestial.y - r * 0.18, r * 0.22, 0, Math.PI * 2);
+      c.arc(celestial.x + r * 0.22, celestial.y + r * 0.24, r * 0.19, 0, Math.PI * 2);
+      c.arc(celestial.x + r * 0.18, celestial.y - r * 0.34, r * 0.12, 0, Math.PI * 2);
+      c.arc(celestial.x - r * 0.12, celestial.y + r * 0.42, r * 0.11, 0, Math.PI * 2);
+      c.fill();
+
+      if (moonPhase > 0.05) {
+        c.globalCompositeOperation = "destination-out";
+        c.fillStyle = "rgba(0, 0, 0, 1)";
+        c.beginPath();
+        c.arc(
+          celestial.x + r * (0.55 - moonPhase * 0.3),
+          celestial.y - r * 0.12,
+          r * 0.88,
+          0,
+          Math.PI * 2
+        );
+        c.fill();
+        c.globalCompositeOperation = "source-over";
+      }
+    }
+
+    function drawFrame() {
       offCtx.clearRect(0, 0, cols, rows);
 
-      // 1. Draw 1.4x Larger Mist-Grey Clouds (Shades 116..140)
-      for (const c of clouds) {
-        if (!c.dragging) {
-          c.x += c.speed;
-          if (c.x > cols + c.rx * 1.6) c.x = -c.rx * 1.6;
+      // 0. Subtle night stars (dark mode only)
+      if (isDark) {
+        for (const s of stars) {
+          const twinkle = 0.22 + 0.26 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+          offCtx.fillStyle = `rgba(225, 225, 232, ${twinkle})`;
+          offCtx.fillRect(s.x, s.y, 1.1, 1.1);
         }
+      }
 
-        const sh = c.shade;
+      // 1. Draw 1.4x Larger Clouds
+      for (const c of clouds) {
+        const sh = isDark ? c.shade - 10 : c.shade;
+        const a0 = isDark ? 0.44 : 0.68;
+        const a1 = isDark ? 0.2 : 0.34;
         for (const p of c.puffs) {
           const px = c.x + p.ox;
           const py = c.y + p.oy;
           const g = offCtx.createRadialGradient(px, py - p.r * 0.2, 0.8, px, py, p.r);
-          g.addColorStop(0, `rgba(${sh}, ${sh}, ${sh}, 0.68)`);
-          g.addColorStop(0.65, `rgba(${sh + 18}, ${sh + 18}, ${sh + 18}, 0.34)`);
+          g.addColorStop(0, `rgba(${sh}, ${sh}, ${sh}, ${a0})`);
+          g.addColorStop(0.65, `rgba(${sh + 18}, ${sh + 18}, ${sh + 18}, ${a1})`);
           g.addColorStop(1, `rgba(${sh + 25}, ${sh + 25}, ${sh + 25}, 0)`);
           offCtx.fillStyle = g;
           offCtx.beginPath();
@@ -332,123 +490,30 @@ const { height = "210px", dotSize = 3 } = Astro.props;
         }
       }
 
-      // 2. Draw Charcoal Moon on Isolated Buffer (Shade 34 + Dark Craters)
-      moonCtx.clearRect(0, 0, cols, rows);
-      const haloGrad = moonCtx.createRadialGradient(
-        moon.x,
-        moon.y,
-        moon.r * 0.5,
-        moon.x,
-        moon.y,
-        moon.r * (1.85 + moon.pulse * 0.6)
-      );
-      haloGrad.addColorStop(0, "rgba(130, 130, 138, 0.32)");
-      haloGrad.addColorStop(1, "rgba(130, 130, 138, 0)");
-      moonCtx.fillStyle = haloGrad;
-      moonCtx.beginPath();
-      moonCtx.arc(moon.x, moon.y, moon.r * 2.2, 0, Math.PI * 2);
-      moonCtx.fill();
-
-      const moonGrad = moonCtx.createRadialGradient(
-        moon.x - moon.r * 0.25,
-        moon.y - moon.r * 0.25,
-        1,
-        moon.x,
-        moon.y,
-        moon.r
-      );
-      moonGrad.addColorStop(0, "rgba(42, 42, 46, 0.96)");
-      moonGrad.addColorStop(0.75, "rgba(28, 28, 32, 0.92)");
-      moonGrad.addColorStop(1, "rgba(14, 14, 18, 0.98)");
-      moonCtx.fillStyle = moonGrad;
-      moonCtx.beginPath();
-      moonCtx.arc(moon.x, moon.y, moon.r, 0, Math.PI * 2);
-      moonCtx.fill();
-
-      moonCtx.fillStyle = "rgba(8, 8, 10, 0.98)";
-      moonCtx.beginPath();
-      moonCtx.arc(moon.x - moon.r * 0.25, moon.y - moon.r * 0.15, moon.r * 0.18, 0, Math.PI * 2);
-      moonCtx.arc(moon.x + moon.r * 0.15, moon.y + moon.r * 0.28, moon.r * 0.14, 0, Math.PI * 2);
-      moonCtx.fill();
-
-      if (moon.phase > 0.05) {
-        moonCtx.globalCompositeOperation = "destination-out";
-        moonCtx.fillStyle = "rgba(0, 0, 0, 1)";
-        moonCtx.beginPath();
-        moonCtx.arc(
-          moon.x + moon.r * (0.55 - moon.phase * 0.3),
-          moon.y - moon.r * 0.12,
-          moon.r * 0.88,
-          0,
-          Math.PI * 2
-        );
-        moonCtx.fill();
-        moonCtx.globalCompositeOperation = "source-over";
+      // 2. Draw Sun (Light Mode) or Moon (Dark Mode) on Isolated Buffer
+      celestialCtx.clearRect(0, 0, cols, rows);
+      if (isDark) {
+        drawMoon(celestialCtx);
+      } else {
+        drawSun(celestialCtx);
       }
+      offCtx.drawImage(celestialCanvas, 0, 0);
 
-      offCtx.drawImage(moonCanvas, 0, 0);
-
-      // 3. Update & Draw Pitch-Black Birds
-      for (const b of birds) {
-        b.wingPhase += b.wingSpeed;
-
-        if (pointer.active) {
-          const dx = b.x - pointer.x;
-          const dy = b.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 22 && dist > 0.1) {
-            const push = (22 - dist) / 22;
-            b.vx += (dx / dist) * push * 0.09;
-            b.vy += (dy / dist) * push * 0.09;
-            b.wingPhase += 0.14;
-          }
+      // 3. Draw Birds (daytime sky only; night sky remains quiet)
+      if (!isDark) {
+        for (const b of birds) {
+          drawBird(offCtx, b);
         }
-
-        if (b.targetX !== null && b.targetY !== null) {
-          const tx = b.targetX - b.x;
-          const ty = b.targetY - b.y;
-          const tDist = Math.hypot(tx, ty);
-          if (tDist < 8) {
-            b.targetX = null;
-            b.targetY = null;
-          } else {
-            b.vx += (tx / tDist) * 0.015;
-            b.vy += (ty / tDist) * 0.015;
-          }
-        }
-
-        b.vy += Math.sin(time * 1.5 + b.wingPhase * 0.2) * 0.003;
-        if (b.y < 8) b.vy += 0.02;
-        if (b.y > rows - 10) b.vy -= 0.02;
-
-        const spd = Math.hypot(b.vx, b.vy);
-        if (spd > 0.65) {
-          b.vx = (b.vx / spd) * 0.65;
-          b.vy = (b.vy / spd) * 0.65;
-        } else if (spd < 0.18) {
-          b.vx = (b.vx >= 0 ? 1 : -1) * 0.22;
-        }
-
-        b.x += b.vx;
-        b.y += b.vy;
-
-        if (b.x > cols + 10) b.x = -10;
-        if (b.x < -10) b.x = cols + 10;
-
-        drawBird(offCtx, b);
       }
 
       // 4. Draw Ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.r += 0.55;
-        rp.alpha *= 0.93;
         offCtx.strokeStyle = `rgba(${rp.shade}, ${rp.shade}, ${rp.shade}, ${rp.alpha})`;
         offCtx.lineWidth = 1.1;
         offCtx.beginPath();
         offCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         offCtx.stroke();
-        if (rp.alpha < 0.05) ripples.splice(i, 1);
       }
 
       // 5. Monochrome Shade-Aware Bayer Dither Pass
@@ -474,6 +539,85 @@ const { height = "210px", dotSize = 3 } = Astro.props;
           }
         }
       }
+    }
+
+    function updateSimulation() {
+      time += 0.025;
+      celestial.pulse *= 0.92;
+
+      const cloudDriftScale = isDark ? 0.45 : 1;
+      for (const c of clouds) {
+        if (!c.dragging) {
+          c.x += c.speed * cloudDriftScale;
+          if (c.x > cols + c.rx * 1.6) c.x = -c.rx * 1.6;
+        }
+      }
+
+      if (!isDark) {
+        for (const b of birds) {
+          b.wingPhase += b.wingSpeed;
+
+          if (pointer.active) {
+            const dx = b.x - pointer.x;
+            const dy = b.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 22 && dist > 0.1) {
+              const push = (22 - dist) / 22;
+              b.vx += (dx / dist) * push * 0.09;
+              b.vy += (dy / dist) * push * 0.09;
+              b.wingPhase += 0.14;
+            }
+          }
+
+          if (b.targetX !== null && b.targetY !== null) {
+            const tx = b.targetX - b.x;
+            const ty = b.targetY - b.y;
+            const tDist = Math.hypot(tx, ty);
+            if (tDist < 8) {
+              b.targetX = null;
+              b.targetY = null;
+            } else {
+              b.vx += (tx / tDist) * 0.015;
+              b.vy += (ty / tDist) * 0.015;
+            }
+          }
+
+          b.vy += Math.sin(time * 1.5 + b.wingPhase * 0.2) * 0.003;
+          if (b.y < 8) b.vy += 0.02;
+          if (b.y > rows - 10) b.vy -= 0.02;
+
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > 0.65) {
+            b.vx = (b.vx / spd) * 0.65;
+            b.vy = (b.vy / spd) * 0.65;
+          } else if (spd < 0.18) {
+            b.vx = (b.vx >= 0 ? 1 : -1) * 0.22;
+          }
+
+          b.x += b.vx;
+          b.y += b.vy;
+
+          if (b.x > cols + 10) b.x = -10;
+          if (b.x < -10) b.x = cols + 10;
+        }
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 0.55;
+        rp.alpha *= 0.93;
+        if (rp.alpha < 0.05) ripples.splice(i, 1);
+      }
+    }
+
+    function renderLoop() {
+      if (!wrapper.isConnected) {
+        ro.disconnect();
+        stopLoop();
+        return;
+      }
+      updateSimulation();
+      drawFrame();
 
       if (!isVisible || document.hidden) {
         rafId = null;
@@ -481,6 +625,16 @@ const { height = "210px", dotSize = 3 } = Astro.props;
       }
       rafId = requestAnimationFrame(renderLoop);
     }
+
+    window.addEventListener("theme-change", ((e: CustomEvent<{ theme: string }>) => {
+      const nextDark = e.detail?.theme === "dark";
+      if (nextDark !== isDark) {
+        isDark = nextDark;
+        celestial.step = 0;
+        // Render immediately inside View Transition capture so new snapshot shows updated Sun/Moon
+        drawFrame();
+      }
+    }) as EventListener);
 
     let isVisible = true;
     let rafId: number | null = null;

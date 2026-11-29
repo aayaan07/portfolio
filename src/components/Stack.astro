@@ -15,21 +15,21 @@ const row1Skills = [
 // Row 2: Libraries, Frameworks & Packages
 const row2Skills = [
   { name: 'React', icon: '/icons/icons8-react-100.png' },
-  { name: 'Next.js', icon: '/icons/icons8-next.js-100.png' },
+  { name: 'Next.js', icon: '/icons/icons8-next.js-100.png', darkClass: 'dark:invert' },
   { name: 'Node.js', icon: '/icons/icons8-node-js-100.png' },
   { name: 'Tailwind CSS', icon: '/icons/icons8-tailwindcss-100.png' },
   { name: 'Vite', icon: '/icons/icons8-vite-100.png' },
   { name: 'Firebase', icon: '/icons/icons8-firebase-100.png' },
   { name: 'Git', icon: '/icons/icons8-git-100.png' },
-  { name: 'GitHub', icon: '/icons/icons8-github-100.png' },
+  { name: 'GitHub', icon: '/icons/icons8-github-100.png', darkClass: 'dark:invert' },
 ];
 
 // Row 3: Platforms, Tools & AI / Extra
 const row3Skills = [
-  { name: 'ChatGPT', icon: '/icons/icons8-chatgpt-100.png' },
+  { name: 'ChatGPT', icon: '/icons/icons8-chatgpt-100.png', darkClass: 'dark:invert' },
   { name: 'Claude', icon: '/icons/icons8-claude-100.png' },
   { name: 'Antigravity', icon: '/icons/antigravity.png' },
-  { name: 'AWS', icon: '/icons/icons8-amazon-web-services-100.png' },
+  { name: 'AWS', icon: '/icons/icons8-amazon-web-services-100.png', darkClass: 'dark:invert dark:hue-rotate-180' },
   { name: 'Azure', icon: '/icons/icons8-azure-100.png' },
   { name: 'Linux', icon: '/icons/icons8-linux-100.png' },
   { name: 'Figma', icon: '/icons/icons8-figma-100.png' },
@@ -56,13 +56,13 @@ const row3Skills = [
             <div
               aria-label={skill.name}
               data-stack-card
-              class="relative group/skill hover:z-40 tactile-light-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white border border-neutral-200/80 flex items-center justify-center flex-shrink-0 cursor-pointer"
+              class="relative group/skill hover:z-40 tactile-light-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white dark:bg-surface border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-center flex-shrink-0 cursor-pointer"
             >
               <img src={skill.icon} alt={skill.name} class="w-8 h-8 sm:w-9 sm:h-9 object-contain select-none" loading="lazy" />
               <!-- Attached tiny hint popup -->
-              <div class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/skill:opacity-100 group-hover/skill:-translate-y-1 transition-all duration-150 z-50 px-2.5 py-1 rounded-md bg-[#171717] text-white text-[11px] font-medium tracking-tight shadow-md whitespace-nowrap border border-neutral-700/80 select-none">
+              <div class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/skill:opacity-100 group-hover/skill:-translate-y-1 transition-all duration-150 z-50 px-2.5 py-1 rounded-md bg-[#171717] dark:bg-neutral-100 text-white dark:text-neutral-900 text-[11px] font-medium tracking-tight shadow-md whitespace-nowrap border border-neutral-700/80 dark:border-neutral-300 select-none">
                 <span>{skill.name}</span>
-                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#171717] rotate-45 border-r border-b border-neutral-700/80"></span>
+                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#171717] dark:bg-neutral-100 rotate-45 border-r border-b border-neutral-700/80 dark:border-neutral-300"></span>
               </div>
             </div>
           ))}
@@ -76,13 +76,13 @@ const row3Skills = [
             <div
               aria-label={skill.name}
               data-stack-card
-              class="relative group/skill hover:z-40 tactile-light-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white border border-neutral-200/80 flex items-center justify-center flex-shrink-0 cursor-pointer"
+              class="relative group/skill hover:z-40 tactile-light-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white dark:bg-surface border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-center flex-shrink-0 cursor-pointer"
             >
-              <img src={skill.icon} alt={skill.name} class="w-8 h-8 sm:w-9 sm:h-9 object-contain select-none" loading="lazy" />
+              <img src={skill.icon} alt={skill.name} class={`w-8 h-8 sm:w-9 sm:h-9 object-contain select-none ${skill.darkClass || ''}`} loading="lazy" />
               <!-- Attached tiny hint popup -->
-              <div class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/skill:opacity-100 group-hover/skill:-translate-y-1 transition-all duration-150 z-50 px-2.5 py-1 rounded-md bg-[#171717] text-white text-[11px] font-medium tracking-tight shadow-md whitespace-nowrap border border-neutral-700/80 select-none">
+              <div class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/skill:opacity-100 group-hover/skill:-translate-y-1 transition-all duration-150 z-50 px-2.5 py-1 rounded-md bg-[#171717] dark:bg-neutral-100 text-white dark:text-neutral-900 text-[11px] font-medium tracking-tight shadow-md whitespace-nowrap border border-neutral-700/80 dark:border-neutral-300 select-none">
                 <span>{skill.name}</span>
-                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#171717] rotate-45 border-r border-b border-neutral-700/80"></span>
+                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#171717] dark:bg-neutral-100 rotate-45 border-r border-b border-neutral-700/80 dark:border-neutral-300"></span>
               </div>
             </div>
           ))}
@@ -96,13 +96,13 @@ const row3Skills = [
             <div
               aria-label={skill.name}
               data-stack-card
-              class="relative group/skill hover:z-40 tactile-light-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white border border-neutral-200/80 flex items-center justify-center flex-shrink-0 cursor-pointer"
+              class="relative group/skill hover:z-40 tactile-light-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white dark:bg-surface border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-center flex-shrink-0 cursor-pointer"
             >
-              <img src={skill.icon} alt={skill.name} class="w-8 h-8 sm:w-9 sm:h-9 object-contain select-none" loading="lazy" />
+              <img src={skill.icon} alt={skill.name} class={`w-8 h-8 sm:w-9 sm:h-9 object-contain select-none ${skill.darkClass || ''}`} loading="lazy" />
               <!-- Attached tiny hint popup -->
-              <div class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/skill:opacity-100 group-hover/skill:-translate-y-1 transition-all duration-150 z-50 px-2.5 py-1 rounded-md bg-[#171717] text-white text-[11px] font-medium tracking-tight shadow-md whitespace-nowrap border border-neutral-700/80 select-none">
+              <div class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/skill:opacity-100 group-hover/skill:-translate-y-1 transition-all duration-150 z-50 px-2.5 py-1 rounded-md bg-[#171717] dark:bg-neutral-100 text-white dark:text-neutral-900 text-[11px] font-medium tracking-tight shadow-md whitespace-nowrap border border-neutral-700/80 dark:border-neutral-300 select-none">
                 <span>{skill.name}</span>
-                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#171717] rotate-45 border-r border-b border-neutral-700/80"></span>
+                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#171717] dark:bg-neutral-100 rotate-45 border-r border-b border-neutral-700/80 dark:border-neutral-300"></span>
               </div>
             </div>
           ))}
@@ -121,6 +121,7 @@ const row3Skills = [
       if (card.dataset.soundBound) return;
       card.dataset.soundBound = 'true';
       card.addEventListener('pointerenter', () => {
+        if (document.documentElement.dataset.anchorScrolling === 'true') return;
         playTapSound(0.4);
       }, { passive: true });
     });

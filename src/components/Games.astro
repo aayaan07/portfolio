@@ -21,17 +21,17 @@ const games = [
     </div>
   </div>
 
-  <div id="games-list-wrapper" class="relative flex flex-col border-t border-neutral-200/80">
+  <div id="games-list-wrapper" class="relative flex flex-col border-t border-neutral-200/80 dark:border-neutral-800">
     <!-- Gliding highlight bar -->
     <div
       id="games-hover-pill"
-      class="absolute top-0 left-0 right-0 bg-[#171717] pointer-events-none opacity-0 z-0"
+      class="absolute top-0 left-0 right-0 bg-[#171717] dark:bg-[#f4f4f5] pointer-events-none opacity-0 z-0"
       style="will-change: transform, opacity;"
     ></div>
 
     {games.map((game, i) => (
       <div
-        class="game-row relative z-10 flex items-center justify-between py-4 px-3 sm:px-4 border-b border-neutral-200/80 cursor-pointer select-none"
+        class="game-row relative z-10 flex items-center justify-between py-4 px-3 sm:px-4 border-b border-neutral-200/80 dark:border-neutral-800 cursor-pointer select-none"
         data-index={i}
       >
         <div class="flex items-center gap-3">
@@ -54,7 +54,7 @@ const games = [
   <!-- Floating preview card: all posters are mounted once, we only toggle visibility -->
   <div
     id="game-floating-card"
-    class="pointer-events-none fixed top-0 left-0 z-50 w-[170px] sm:w-[195px] aspect-[3/4] rounded-xl overflow-hidden shadow-[0_20px_40px_-8px_rgba(0,0,0,0.28),0_6px_14px_rgba(0,0,0,0.12)] border-[2.5px] border-white bg-neutral-900 opacity-0"
+    class="pointer-events-none fixed top-0 left-0 z-50 w-[170px] sm:w-[195px] aspect-[3/4] rounded-xl overflow-hidden shadow-[0_20px_40px_-8px_rgba(0,0,0,0.28),0_6px_14px_rgba(0,0,0,0.12)] border-[2.5px] border-white dark:border-neutral-700 bg-neutral-900 opacity-0"
     style="will-change: transform, opacity; backface-visibility: hidden;"
     aria-hidden="true"
   >
@@ -100,6 +100,18 @@ const games = [
     opacity: 1;
     transform: translateX(3px);
     color: #ffffff;
+  }
+
+  :global(html.dark) .game-row[data-active="true"] .game-title {
+    color: #111111;
+  }
+
+  :global(html.dark) .game-row[data-active="true"] .game-year {
+    color: #52525b;
+  }
+
+  :global(html.dark) .game-row[data-active="true"] .game-arrow {
+    color: #111111;
   }
 </style>
 
@@ -280,6 +292,7 @@ const games = [
       'pointermove',
       (e) => {
         if (e.pointerType !== 'mouse') return;
+        if (document.documentElement.dataset.anchorScrolling === 'true') return;
 
         lastPX = e.clientX;
         lastPY = e.clientY;
@@ -300,9 +313,10 @@ const games = [
     window.addEventListener(
       'scroll',
       () => {
-        if (!visible || scrollRaf) return;
+        if (!visible || scrollRaf || document.documentElement.dataset.anchorScrolling === 'true') return;
         scrollRaf = requestAnimationFrame(() => {
           scrollRaf = 0;
+          if (document.documentElement.dataset.anchorScrolling === 'true') return;
           const el = document.elementFromPoint(lastPX, lastPY);
           const row = el?.closest<HTMLElement>('.game-row');
           if (row && wrapper.contains(row)) activate(row);

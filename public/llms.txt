@@ -16,9 +16,10 @@ Crafting intuitive digital products at the intersection of engineering rigor and
 
 ## Selected Work
 
-- [Glympse — Offline SMS Expense Tracker](https://github.com/aayaan07/glympse): Mobile App. Built a 100% offline Android expense tracker that parses bank and UPI SMS locally to manage budgets with zero internet permissions. Tech: Kotlin, Jetpack Compose, Room, Android.
 - [Kaptions — Client-Side Video Captioning](https://kaptions.pages.dev/): AI Tool. Built a client-side captioning platform that transcribes and burns styled captions in videos, with no server or upload needed. Tech: HTML/CSS, JavaScript, Gemini API.
 - [GamersDex — Gaming Profile Platform](https://gamersdex.vercel.app/): Platform. Built a gaming profile platform to track completed, active, wishlisted, and dropped games via shareable profile URLs. Tech: Next.js, Firebase, Tailwind CSS, RAWG API.
+- [Glympse](https://github.com/aayaan07/glympse): Mobile App (Secondary Project). 100% offline Android expense tracker that parses Indian bank and UPI SMS locally to manage budgets with zero internet permissions. Tech: Kotlin, Jetpack Compose, Room, Android.
+- [GravityLog](https://github.com/aayaan07/GravityLog): Developer Tool (Secondary Project). Native usage analytics engine, token consumption tracker, 365-day activity heatmap, and MCP server for Antigravity 2.0. Tech: JavaScript, Node.js, MCP.
 
 ## Experience
 

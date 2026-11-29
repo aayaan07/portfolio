@@ -13,7 +13,7 @@ const navLinks = [
   <div class="flex flex-col gap-4">
     <!-- Row 1: Image -->
     <div class="flex items-start" data-hero-elem>
-      <div class="relative w-[110px] h-[110px] rounded-full overflow-hidden bg-[#eeeeee] flex-shrink-0 shadow-[0_6px_16px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.8)] border-[2.5px] border-white">
+      <div class="relative w-[110px] h-[110px] rounded-full overflow-hidden bg-surface-container flex-shrink-0 shadow-[0_6px_16px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] border-[2.5px] border-white dark:border-neutral-800">
         <img
           class="w-full h-full object-cover"
           alt="Aayaan Kumar avatar"
@@ -32,7 +32,7 @@ const navLinks = [
       <span class="text-[22px] leading-[30px] tracking-[-0.015em] font-bold text-text-primary">Aayaan Kumar</span>
       <div class="flex flex-wrap items-center gap-x-2 text-[14px] leading-[22px] text-text-muted">
         <span class="font-medium text-text-primary">Software Engineer / Gamer / Editor</span>
-        <span class="text-neutral-300">·</span>
+        <span class="text-neutral-300 dark:text-neutral-700">·</span>
         <span>Studying CSE at IILM University, Gurugram</span>
       </div>
     </div>
@@ -49,14 +49,14 @@ const navLinks = [
 
     <!-- Quick Section Navigation Bar (Tactile pill styling matching site's visual language) -->
     <nav aria-label="Quick section navigation" class="pt-5 sm:pt-6 flex justify-center w-full" data-hero-elem>
-      <div class="inline-flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-neutral-200/80 shadow-[0_2px_0_#e5e7eb,0_4px_14px_rgba(0,0,0,0.03)] select-none max-w-full">
+      <div class="inline-flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-white/95 dark:bg-surface/95 backdrop-blur-sm border border-neutral-200/80 dark:border-neutral-800 shadow-[0_2px_0_#e5e7eb,0_4px_14px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_0_#2e2e36,0_6px_18px_rgba(0,0,0,0.45)] select-none max-w-full">
         {navLinks.map((link) => (
           <a
             href={link.href}
-            class="hero-nav-btn tactile-btn group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] leading-[18px] font-medium text-text-muted hover:text-text-primary hover:bg-neutral-100/80 active:translate-y-[1px] transition-all duration-150 cursor-pointer"
+            class="hero-nav-btn tactile-btn group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] leading-[18px] font-medium text-text-muted hover:text-text-primary hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 active:translate-y-[1px] transition-all duration-150 cursor-pointer"
             aria-label={`Scroll to ${link.name}`}
           >
-            <span class="material-symbols-outlined text-[15px] text-neutral-400 group-hover:text-text-primary transition-colors">
+            <span class="material-symbols-outlined text-[15px] text-neutral-400 dark:text-neutral-500 group-hover:text-text-primary transition-colors">
               {link.icon}
             </span>
             <span>{link.name}</span>
@@ -64,19 +64,19 @@ const navLinks = [
         ))}
 
         <!-- Divider -->
-        <span class="w-[1px] h-3.5 bg-neutral-200 mx-0.5 sm:mx-1 self-center select-none" aria-hidden="true"></span>
+        <span class="w-[1px] h-3.5 bg-neutral-200 dark:bg-neutral-800 mx-0.5 sm:mx-1 self-center select-none" aria-hidden="true"></span>
 
         <!-- Tap Sound Toggle Button with Pulsing Emerald Live Indicator -->
         <button
           id="sound-toggle-btn"
           type="button"
-          class="hero-nav-btn tactile-btn group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] leading-[18px] font-medium text-text-muted hover:text-text-primary hover:bg-neutral-100/80 active:translate-y-[1px] transition-all duration-150 cursor-pointer"
+          class="hero-nav-btn tactile-btn group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] leading-[18px] font-medium text-text-muted hover:text-text-primary hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 active:translate-y-[1px] transition-all duration-150 cursor-pointer"
           aria-label="Toggle tap sound effects"
           title="Toggle tap sound"
         >
           <span
             id="sound-toggle-icon"
-            class="material-symbols-outlined text-[15px] text-neutral-400 group-hover:text-text-primary transition-colors"
+            class="material-symbols-outlined text-[15px] text-neutral-400 dark:text-neutral-500 group-hover:text-text-primary transition-colors"
           >
             volume_up
           </span>
@@ -89,15 +89,27 @@ const navLinks = [
 
 <script>
   import { playTapSound, isMuted, toggleSound } from '../utils/sound';
+  import { smoothScrollToTarget } from '../utils/scroll';
 
   function setupHeroNav() {
-    // 1. Navigation link click sounds
+    // 1. Navigation link click sounds & deterministic smooth scroll
     const navLinks = document.querySelectorAll<HTMLElement>('.hero-nav-btn');
     navLinks.forEach((btn) => {
       if (btn.dataset.soundBound === 'true') return;
       btn.dataset.soundBound = 'true';
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         playTapSound(0.45);
+        if (btn instanceof HTMLAnchorElement) {
+          const href = btn.getAttribute('href') || '';
+          if (href.startsWith('#') && href.length > 1) {
+            const target = document.getElementById(href.slice(1));
+            if (target) {
+              e.preventDefault();
+              history.pushState(null, '', href);
+              smoothScrollToTarget(target);
+            }
+          }
+        }
       });
     });
 

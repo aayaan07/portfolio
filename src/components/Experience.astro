@@ -17,7 +17,7 @@ const roles = [
       <span class="text-[11px] leading-[16px] tracking-[0.04em] font-semibold text-text-muted uppercase">Career</span>
       <div class="flex flex-wrap items-center gap-2.5">
         <h2 class="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-text-primary">Experience</h2>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface tactile-pill border border-neutral-200/70">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface tactile-pill border border-neutral-200/70 dark:border-neutral-800">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span class="text-[11px] leading-[16px] tracking-[0.04em] font-semibold text-text-primary">Looking for Summer Internships</span>
         </div>
@@ -36,12 +36,12 @@ const roles = [
   </div>
   <div class="flex flex-col gap-2.5">
     {roles.map(role => (
-      <div class="group py-[1rem] border-t border-neutral-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-[0.25rem] transition-colors">
+      <div class="group py-[1rem] border-t border-neutral-200/80 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-[0.25rem] transition-colors">
         <div class="flex flex-col">
           <div class="flex items-center gap-2">
             <span class="text-[18px] leading-[26px] tracking-[-0.015em] font-semibold text-text-primary">{role.title}</span>
             {role.badge && (
-              <span class="px-2.5 py-0.5 rounded-full bg-surface-subtle text-[11px] leading-[16px] tracking-[0.04em] font-semibold text-text-muted tactile-tag border border-neutral-200/60">{role.badge}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-subtle text-[11px] leading-[16px] tracking-[0.04em] font-semibold text-text-muted tactile-tag border border-neutral-200/60 dark:border-neutral-800">{role.badge}</span>
             )}
           </div>
           <span class="text-[13px] leading-[20px] text-on-surface-variant">{role.company}</span>

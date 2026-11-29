@@ -21,20 +21,27 @@ Second-year computer science student architecting resilient web systems, authori
 
 ## Selected Work (Projects)
 
-1. Glympse — Offline SMS Expense Tracker [Mobile App]
-   URL: https://github.com/aayaan07/glympse
-   Summary: 100% offline Android expense tracker that parses Indian bank and UPI SMS locally to manage budgets with zero internet permissions.
-   Stack: Kotlin, Jetpack Compose, Room, Android
-
-2. Kaptions — Client-Side Video Captioning [AI Tool]
+1. Kaptions — Client-Side Video Captioning [AI Tool]
    URL: https://kaptions.pages.dev/
    Summary: Client-side video captioning platform that transcribes and burns styled captions in videos with no server or upload needed.
    Stack: HTML/CSS, JavaScript, Gemini API
 
-3. GamersDex — Gaming Profile Platform [Platform]
+2. GamersDex — Gaming Profile Platform [Platform]
    URL: https://gamersdex.vercel.app/
    Summary: Gaming profile platform to track completed, active, wishlisted, and dropped games via shareable profile URLs.
    Stack: Next.js, Firebase, Tailwind CSS, RAWG API
+
+### Secondary Projects
+
+3. Glympse [Mobile App]
+   URL: https://github.com/aayaan07/glympse
+   Summary: 100% offline Android expense tracker that parses Indian bank and UPI SMS locally to manage budgets with zero internet permissions.
+   Stack: Kotlin, Jetpack Compose, Room, Android (GPL-3.0)
+
+4. GravityLog [Developer Tool]
+   URL: https://github.com/aayaan07/GravityLog
+   Summary: Native usage analytics engine, token consumption tracker, 365-day activity heatmap, and MCP server for Antigravity 2.0.
+   Stack: JavaScript, Node.js, MCP (MIT)
 
 ## Experience
 - Software Engineer Intern (Internship) @ QNNX (Gurugram & Remote) | May 2026 — Jul 2026

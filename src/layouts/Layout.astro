@@ -100,6 +100,18 @@ const personSchema = {
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#FAFAFA" />
     <link rel="canonical" href={canonical} />
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('portfolio_theme');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0A0A0C');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="profile" />
@@ -128,7 +140,7 @@ const personSchema = {
     <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-canvas font-sans text-[15px] leading-[24px] tracking-[-0.005em] text-[#1a1c1c] antialiased selection:bg-surface-container selection:text-text-primary min-h-screen flex flex-col justify-between">
+  <body class="bg-canvas font-sans text-[15px] leading-[24px] tracking-[-0.005em] text-on-surface antialiased selection:bg-surface-container selection:text-text-primary min-h-screen flex flex-col justify-between">
     <slot />
   </body>
 </html>

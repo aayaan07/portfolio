@@ -10,20 +10,20 @@ const initialTime = new Intl.DateTimeFormat('en-US', {
 
 <footer class="w-full max-w-[760px] mx-auto px-[1.25rem] md:px-[2rem] pt-[3rem] pb-[4rem] flex flex-col gap-[1.75rem]">
   <!-- Activity & Engagement Bar -->
-  <div class="flex flex-row items-center justify-between gap-3 pt-6 border-t border-neutral-200/80">
+  <div class="flex flex-row items-center justify-between gap-3 pt-6 border-t border-neutral-200/80 dark:border-neutral-800">
     <!-- View Counter Pill -->
     <div
       id="views-pill"
-      class="tactile-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-neutral-200/80 text-[12px] leading-[18px] text-text-muted select-none transition-colors"
+      class="tactile-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-neutral-200/80 dark:border-neutral-800 text-[12px] leading-[18px] text-text-muted select-none transition-colors"
       title="Live site views via CounterAPI"
     >
-      <span class="material-symbols-outlined text-[15px] text-neutral-400 select-none">visibility</span>
+      <span class="material-symbols-outlined text-[15px] text-neutral-400 dark:text-neutral-500 select-none">visibility</span>
       <span class="text-[11px] font-semibold tracking-wider uppercase text-text-muted">Views</span>
       <span
         id="view-count"
         class="font-semibold text-text-primary font-mono tabular-nums text-[12px] min-w-[20px] inline-flex items-center justify-center"
       >
-        <span class="inline-block w-5 h-3 bg-neutral-200/60 rounded-xs animate-pulse"></span>
+        <span class="inline-block w-5 h-3 bg-neutral-200/60 dark:bg-neutral-800 rounded-xs animate-pulse"></span>
       </span>
     </div>
 
@@ -32,20 +32,20 @@ const initialTime = new Intl.DateTimeFormat('en-US', {
       <button
         id="like-btn"
         type="button"
-        class="tactile-light-btn group relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-neutral-200/80 text-[12px] leading-[18px] font-medium text-text-primary transition-all duration-150 cursor-pointer select-none active:scale-95"
+        class="tactile-light-btn group relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-neutral-200/80 dark:border-neutral-800 text-[12px] leading-[18px] font-medium text-text-primary transition-all duration-150 cursor-pointer select-none active:scale-95"
         title="Like this portfolio"
         aria-label="Like this portfolio"
       >
         <span
           id="like-icon"
-          class="material-symbols-outlined text-[16px] text-neutral-400 group-hover:text-rose-500 transition-all duration-200"
+          class="material-symbols-outlined text-[16px] text-neutral-400 dark:text-neutral-500 group-hover:text-rose-500 transition-all duration-200"
         >favorite</span>
         <span id="like-label" class="text-text-muted group-hover:text-text-primary transition-colors">Like</span>
         <span
           id="like-count"
           class="font-semibold text-text-primary font-mono tabular-nums text-[12px] min-w-[16px] inline-flex items-center justify-center"
         >
-          <span class="inline-block w-4 h-3 bg-neutral-200/60 rounded-xs animate-pulse"></span>
+          <span class="inline-block w-4 h-3 bg-neutral-200/60 dark:bg-neutral-800 rounded-xs animate-pulse"></span>
         </span>
       </button>
 
@@ -53,7 +53,7 @@ const initialTime = new Intl.DateTimeFormat('en-US', {
       <div
         id="like-toast"
         role="status"
-        class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 -translate-y-1 transition-all duration-200 ease-out px-2.5 py-0.5 rounded-md bg-neutral-900 text-white text-[11px] font-medium tracking-wide whitespace-nowrap shadow-md z-30"
+        class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 -translate-y-1 transition-all duration-200 ease-out px-2.5 py-0.5 rounded-md bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-[11px] font-medium tracking-wide whitespace-nowrap shadow-md z-30"
       >
         Liked! ❤️
       </div>
@@ -79,7 +79,7 @@ const initialTime = new Intl.DateTimeFormat('en-US', {
         href="https://icons8.com"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-text-primary hover:text-black font-medium underline underline-offset-2 transition-colors"
+        class="text-text-primary hover:text-black dark:hover:text-white font-medium underline underline-offset-2 transition-colors"
       >Icons8</a>
     </div>
   </div>
@@ -100,6 +100,24 @@ const initialTime = new Intl.DateTimeFormat('en-US', {
   }
   .like-active:active {
     box-shadow: 0 1px 0 #fecdd3, 0 2px 4px rgba(244, 63, 94, 0.08), inset 0 1px 0 #ffffff !important;
+  }
+
+  :global(html.dark) .like-active {
+    border-color: rgba(251, 113, 133, 0.45) !important;
+    background-color: rgba(136, 19, 55, 0.25) !important;
+    box-shadow: 0 2.5px 0 #4c0519, 0 4px 10px rgba(244, 63, 94, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+  :global(html.dark) .like-active:hover {
+    box-shadow: 0 3.5px 0 #4c0519, 0 6px 12px rgba(244, 63, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  }
+  :global(html.dark) .like-active:active {
+    box-shadow: 0 1px 0 #4c0519, 0 2px 4px rgba(244, 63, 94, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  }
+  :global(html.dark) #like-label.text-rose-600 {
+    color: #fda4af;
+  }
+  :global(html.dark) #like-count.text-rose-700 {
+    color: #fecdd3;
   }
 
   @keyframes float-heart {

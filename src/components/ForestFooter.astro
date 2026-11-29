@@ -53,6 +53,7 @@ const { height = "560px", dotSize = 3 } = Astro.props;
 
 <script>
   import { playTapSound } from '../utils/sound';
+  import { getTheme } from '../utils/theme';
 
   const BAYER_8X8 = [
     [ 0, 32,  8, 40,  2, 34, 10, 42],
@@ -243,6 +244,7 @@ const { height = "560px", dotSize = 3 } = Astro.props;
     let cols = 0;
     let rows = 0;
     let time = 0;
+    let isDark = getTheme() === "dark";
 
     const pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false };
 
@@ -567,13 +569,13 @@ const { height = "560px", dotSize = 3 } = Astro.props;
 
       const groundY = rows - 4;
 
-      // 1. Shake foreground trees & scatter hidden birds (birds only in "fir" trees)
+      // 1. Shake foreground trees & scatter hidden birds (birds sleep at night too)
       for (let i = 0; i < frontTrees.length; i++) {
         const t = frontTrees[i];
         const lowFrac = t.kind === "fir" ? t.foliageStart * 0.9 : 0.4;
         if (Math.abs(cx - t.x) < t.w * 0.55 && cy > groundY - t.h && cy < groundY - t.h * lowFrac) {
           t.vSway += Math.max(-0.35, Math.min(0.35, pointer.vx * 0.035));
-          if (Math.hypot(pointer.vx, pointer.vy) > 1.8) {
+          if (!isDark && Math.hypot(pointer.vx, pointer.vy) > 1.8) {
             if (t.kind === "fir") {
               spawnSpores(cx, cy, 1, 56);
               for (const b of birds) {
@@ -614,7 +616,7 @@ const { height = "560px", dotSize = 3 } = Astro.props;
       }
 
       const nearDeer = Math.abs(cx - deer.x) < 26 && cy > groundY - 54;
-      canvas.style.cursor = nearDeer ? "pointer" : "default";
+      canvas.style.cursor = !isDark && nearDeer ? "pointer" : "default";
     });
 
     canvas.addEventListener("pointerleave", () => {
@@ -633,6 +635,9 @@ const { height = "560px", dotSize = 3 } = Astro.props;
       // Trigger sparkle and expanding ripple effect on click
       ripples.push({ x: cx, y: cy, r: 2, alpha: 0.85, shade: 45 });
       spawnSparkles(cx, cy, 9);
+
+      // Skip deer interaction in dark mode (deer is away at night)
+      if (isDark) return;
 
       // 1. Click on the stag -> playful bounding trot
       if (Math.abs(cx - deer.x) < 26 && cy > groundY - 54) {
@@ -954,7 +959,7 @@ const { height = "560px", dotSize = 3 } = Astro.props;
       c.restore();
     }
 
-    // Update & draw the stag. Geometry unchanged, shades now come from PAL.
+    // Update & draw the stag (daytime only). Geometry unchanged, shades come from PAL.
     function updateAndDrawDeer(c: CanvasRenderingContext2D, groundY: number) {
       deer.stateTimer--;
       deer.earFlick *= 0.9;
@@ -1270,13 +1275,32 @@ const { height = "560px", dotSize = 3 } = Astro.props;
       c.restore();
     }
 
-    function renderLoop() {
-      // Stop the loop if Astro swapped this footer out of the DOM
-      if (!wrapper.isConnected) {
-        ro.disconnect();
-        return;
-      }
+    function ditherToCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const data = offCtx.getImageData(0, 0, cols, rows).data;
+      const dotSize = CELL - 1;
 
+      for (let r = 0; r < rows; r++) {
+        const bayerRow = BAYER_8X8[r & 7];
+        const rowOffset = r * cols * 4;
+        const py = r * CELL;
+
+        for (let c = 0; c < cols; c++) {
+          const idx = rowOffset + c * 4;
+          const alpha = data[idx + 3];
+          if (alpha <= 12) continue;
+
+          if (alpha > bayerRow[c & 7] * 4) {
+            const shade = data[idx];
+            const finalShade = isDark ? Math.max(40, Math.min(242, 255 - shade)) : shade;
+            ctx.fillStyle = SHADE_LUT[finalShade];
+            ctx.fillRect(c * CELL, py, dotSize, dotSize);
+          }
+        }
+      }
+    }
+
+    function renderFrame() {
       time += 0.025;
 
       offCtx.clearRect(0, 0, cols, rows);
@@ -1377,8 +1401,10 @@ const { height = "560px", dotSize = 3 } = Astro.props;
         offCtx.fill();
       }
 
-      // 5. Stag
-      updateAndDrawDeer(offCtx, groundY);
+      // 5. Stag (daytime only; hidden in dark mode)
+      if (!isDark) {
+        updateAndDrawDeer(offCtx, groundY);
+      }
 
       // 6. Ground strip + front grass (dark to mid grey)
       const ground = offCtx.createLinearGradient(0, groundY, 0, rows);
@@ -1451,28 +1477,17 @@ const { height = "560px", dotSize = 3 } = Astro.props;
       }
 
       // 8. Shade-aware Bayer dither pass onto the main canvas
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const data = offCtx.getImageData(0, 0, cols, rows).data;
-      const dotSize = CELL - 1;
+      ditherToCanvas();
+    }
 
-      for (let r = 0; r < rows; r++) {
-        const bayerRow = BAYER_8X8[r & 7];
-        const rowOffset = r * cols * 4;
-        const py = r * CELL;
-
-        for (let c = 0; c < cols; c++) {
-          const idx = rowOffset + c * 4;
-          const alpha = data[idx + 3];
-          if (alpha <= 12) continue;
-
-          const threshold = bayerRow[c & 7] * 4;
-          if (alpha > threshold) {
-            const shade = data[idx];
-            ctx.fillStyle = SHADE_LUT[shade];
-            ctx.fillRect(c * CELL, py, dotSize, dotSize);
-          }
-        }
+    function renderLoop() {
+      // Stop the loop if Astro swapped this footer out of the DOM
+      if (!wrapper.isConnected) {
+        ro.disconnect();
+        return;
       }
+
+      renderFrame();
 
       if (!isVisible || document.hidden) {
         rafId = null;
@@ -1480,6 +1495,15 @@ const { height = "560px", dotSize = 3 } = Astro.props;
       }
       rafId = requestAnimationFrame(renderLoop);
     }
+
+    window.addEventListener("theme-change", ((e: CustomEvent<{ theme: string }>) => {
+      const nextDark = e.detail?.theme === "dark";
+      if (nextDark !== isDark) {
+        isDark = nextDark;
+        // Re-render scene immediately inside View Transition capture so deer disappears/reappears cleanly
+        renderFrame();
+      }
+    }) as EventListener);
 
     let isVisible = false;
     let rafId: number | null = null;

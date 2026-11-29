@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: 'Plus Jakarta Sans';
@@ -42,6 +43,39 @@
   --spacing-xl: 2.5rem;
   --spacing-2xl: 4rem;
   --spacing-3xl: 6rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-canvas: #0A0A0C;
+  --color-background: #0E0E11;
+  --color-surface: #141417;
+  --color-surface-subtle: #1C1C21;
+  --color-surface-container: #27272C;
+  --color-text-primary: #F4F4F5;
+  --color-text-muted: #9CA3AF;
+  --color-text-tertiary: #6B7280;
+  --color-on-surface: #E4E4E7;
+  --color-on-surface-variant: #A1A1AA;
+  --color-border-subtle: #27272C;
+  --color-border-hover: #3F3F46;
+}
+
+/* Circular/spherical theme switch via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 .font-handwriting {
@@ -189,6 +223,41 @@
 
 .tactile-tag {
   box-shadow: 0 1.5px 0 #e2e8f0, inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+html.dark .tactile-dark-btn {
+  box-shadow: 0 3px 0 #71717a, 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.85);
+}
+html.dark .tactile-dark-btn:hover {
+  box-shadow: 0 4px 0 #8a8a96, 0 7px 14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+html.dark .tactile-dark-btn:active {
+  box-shadow: 0 1px 0 #71717a, 0 2px 4px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.5) !important;
+}
+
+html.dark .tactile-light-btn {
+  box-shadow: 0 2.5px 0 #303038, 0 4px 10px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+html.dark .tactile-light-btn:hover {
+  box-shadow: 0 3.5px 0 #3c3c46, 0 6px 12px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+html.dark .tactile-light-btn:active {
+  box-shadow: 0 1px 0 #3c3c46, 0 2px 4px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+
+html.dark .tactile-pill {
+  box-shadow: 0 2px 0 #2e2e36, inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+html.dark .tactile-card {
+  box-shadow: 0 3px 0 #2e2e36, 0 8px 20px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+html.dark .tactile-card:hover {
+  box-shadow: 0 4px 0 #3a3a44, 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.09);
+}
+
+html.dark .tactile-tag {
+  box-shadow: 0 1.5px 0 #303038, inset 0 1px 0 rgba(255,255,255,0.06);
 }
 
 /* Marquee Animations */

@@ -1,5 +1,5 @@
 ---
-// Snapshots Section - 3-Column Masonry Gallery with Randomized Photos & Progressive 2-Row Reveal
+// Snapshots Section - Randomized Bento Grid Gallery (4 distinct layouts + randomized photo selection per load)
 const shots = [
   { src: '/shots/img-1.webp', alt: 'Snapshot 1' },
   { src: '/shots/IMG_20260208_152037.webp', alt: 'Snapshot 2' },
@@ -27,8 +27,48 @@ const shots = [
   { src: '/shots/IMG_20260926_180753.webp', alt: 'Snapshot 24' },
 ];
 
-// Initial randomized order on render
-const shuffledShots = [...shots].sort(() => Math.random() - 0.5);
+// 4 flush bento grid layouts (4-col desktop / 2-col mobile, 3 rows on desktop)
+const bentoLayouts: string[][] = [
+  // Layout 0: Hero Left (5 photos)
+  [
+    'col-span-2 row-span-2',
+    'col-span-2 row-span-1',
+    'col-span-1 row-span-1',
+    'col-span-1 row-span-1 sm:row-span-2',
+    'col-span-2 sm:col-span-3 row-span-1',
+  ],
+  // Layout 1: Editorial Centerpiece (6 photos)
+  [
+    'col-span-1 row-span-2',
+    'col-span-1 sm:col-span-2 row-span-2',
+    'col-span-1 row-span-1',
+    'col-span-1 row-span-1',
+    'col-span-2 row-span-1',
+    'col-span-2 row-span-1',
+  ],
+  // Layout 2: Asymmetric Mosaic (6 photos)
+  [
+    'col-span-2 row-span-1',
+    'col-span-2 row-span-2',
+    'col-span-1 row-span-2',
+    'col-span-1 row-span-1',
+    'col-span-1 row-span-1',
+    'col-span-2 row-span-1',
+  ],
+  // Layout 3: Twin Towers & Feature (5 photos)
+  [
+    'col-span-1 row-span-2',
+    'col-span-1 sm:col-span-2 row-span-1',
+    'col-span-1 row-span-1 sm:row-span-3',
+    'col-span-2 row-span-2',
+    'col-span-2 sm:col-span-1 row-span-1',
+  ],
+];
+
+const maxSlots = 6;
+const defaultLayout = bentoLayouts[0];
+const baseTileClass =
+  'snapshot-item group cursor-pointer relative overflow-hidden rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100 dark:bg-surface-container shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:shadow-lg hover:border-neutral-400/80 dark:hover:border-neutral-600 transition-all duration-300';
 ---
 
 <section id="snapshots" class="py-[2.5rem] flex flex-col gap-[1.5rem] scroll-mt-6" data-gsap="snapshots">
@@ -39,53 +79,30 @@ const shuffledShots = [...shots].sort(() => Math.random() - 0.5);
     </div>
   </div>
 
-  <!-- Masonry Gallery Container with Progressive View More -->
-  <div id="snapshots-wrapper" class="relative w-full pb-[90px] transition-[padding] duration-500">
-    <!-- 3-Column Masonry Grid -->
-    <div
-      id="snapshots-masonry"
-      class="columns-1 sm:columns-2 md:columns-3 gap-3 sm:gap-4 [column-fill:_balance]"
-    >
-      {shuffledShots.map((shot, index) => {
-        // Initial SSR visibility: 2 on mobile (<640px), 6 (2 rows) on desktop (>=640px)
-        const initialVisibility =
-          index < 2 ? '' : index < 6 ? 'hidden sm:block' : 'hidden';
-
-        return (
-          <div
-            class={`snapshot-item break-inside-avoid mb-3 sm:mb-4 group cursor-pointer relative overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-lg hover:border-neutral-400/80 transition-all duration-300 ${initialVisibility}`}
-            data-index={index}
-            data-src={shot.src}
-          >
-            <img
-              src={shot.src}
-              alt={shot.alt}
-              loading={index < 6 ? "eager" : "lazy"}
-              decoding="async"
-              class="w-full h-auto object-cover block group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-            />
-          </div>
-        );
-      })}
-    </div>
-
-    <!-- Gradient Fade Overlay with View More Button (shifted 90px downside) -->
-    <div
-      id="snapshots-fade-overlay"
-      class="absolute bottom-0 left-0 right-0 h-48 sm:h-56 pointer-events-none flex items-end justify-center pb-5 transition-all duration-500"
-      style="background: linear-gradient(to bottom, rgba(250, 250, 250, 0) 0%, rgba(250, 250, 250, 0.7) 35%, #FAFAFA 68%, #FAFAFA 100%);"
-    >
-      <button
-        id="snapshots-view-more-btn"
-        type="button"
-        class="pointer-events-auto inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#171717] text-white text-[13px] leading-[18px] tracking-[0.01em] font-medium border border-neutral-800 shadow-[0_4px_16px_rgba(0,0,0,0.18)] hover:bg-black hover:scale-[1.03] active:scale-[0.97] transition-all cursor-pointer select-none"
-      >
-        <span>View More</span>
-        <span class="material-symbols-outlined text-[18px] transition-transform duration-200">
-          expand_more
-        </span>
-      </button>
-    </div>
+  <!-- Randomized Bento Grid (4x3 desktop, 2-col mobile) -->
+  <div
+    id="snapshots-bento"
+    class="grid grid-cols-2 sm:grid-cols-4 auto-rows-[135px] sm:auto-rows-[155px] gap-3 sm:gap-4 w-full"
+  >
+    {Array.from({ length: maxSlots }).map((_, index) => {
+      const spanClass = defaultLayout[index] ?? 'hidden';
+      const shot = shots[index];
+      return (
+        <div
+          class={`${baseTileClass} ${spanClass}`}
+          data-index={index}
+          data-src={shot.src}
+        >
+          <img
+            src={shot.src}
+            alt={shot.alt}
+            loading="eager"
+            decoding="async"
+            class="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+          />
+        </div>
+      );
+    })}
   </div>
 </section>
 
@@ -121,102 +138,60 @@ const shuffledShots = [...shots].sort(() => Math.random() - 0.5);
   </div>
 </div>
 
-<style>
-  @keyframes snapshot-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+<script is:inline define:vars={{ shots, bentoLayouts, baseTileClass }}>
+  (function randomizeSnapshotsBento() {
+    var grid = document.getElementById('snapshots-bento');
+    if (!grid) return;
 
-  .animate-snapshot-fade {
-    animation: snapshot-fade-in 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-</style>
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll('.snapshot-item'));
+    if (!tiles.length) return;
+
+    var layout = bentoLayouts[Math.floor(Math.random() * bentoLayouts.length)];
+
+    // Fisher-Yates shuffle a copy of shots for this load/session
+    var pool = shots.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+
+    for (var idx = 0; idx < tiles.length; idx++) {
+      var tile = tiles[idx];
+      var spanClass = layout[idx];
+      if (!spanClass) {
+        tile.className = baseTileClass + ' hidden';
+        tile.removeAttribute('data-src');
+        continue;
+      }
+
+      var chosen = pool[idx];
+      tile.className = baseTileClass + ' ' + spanClass;
+      tile.setAttribute('data-src', chosen.src);
+
+      var img = tile.querySelector('img');
+      if (img) {
+        img.src = chosen.src;
+        img.alt = chosen.alt;
+      }
+    }
+  })();
+</script>
 
 <script>
-  function setupSnapshotsGallery() {
-    const wrapper = document.getElementById('snapshots-wrapper');
-    const masonry = document.getElementById('snapshots-masonry');
-    const viewMoreBtn = document.getElementById('snapshots-view-more-btn');
-    const fadeOverlay = document.getElementById('snapshots-fade-overlay');
+  let keydownHandler: ((e: KeyboardEvent) => void) | null = null;
 
-    if (!masonry) return;
+  function setupSnapshotsModal() {
+    const grid = document.getElementById('snapshots-bento');
+    if (!grid) return;
 
-    // Lightbox modal elements
     const modal = document.getElementById('snapshots-modal');
     const modalCard = document.getElementById('snapshots-modal-card');
-    const modalImg = document.getElementById('snapshots-modal-img') as HTMLImageElement;
+    const modalImg = document.getElementById('snapshots-modal-img') as HTMLImageElement | null;
     const modalClose = document.getElementById('snapshots-modal-close');
+    const items = Array.from(grid.querySelectorAll<HTMLElement>('.snapshot-item'));
 
-    const items = Array.from(masonry.querySelectorAll<HTMLElement>('.snapshot-item'));
-    if (items.length === 0) return;
-
-    // Always randomize images first (Fisher-Yates shuffle)
-    for (let i = items.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [items[i], items[j]] = [items[j], items[i]];
-    }
-
-    // Responsive initial count: 2 on mobile (<640px), 6 (2 rows) on desktop (>=640px)
-    const isMobileQuery = window.matchMedia('(max-width: 639px)');
-    let visibleCount = isMobileQuery.matches ? 2 : 6;
-
-    const applyVisibility = (animateFrom = -1) => {
-      items.forEach((item, index) => {
-        item.classList.remove('sm:block');
-        if (index < visibleCount) {
-          item.classList.remove('hidden');
-          if (animateFrom >= 0 && index >= animateFrom) {
-            item.classList.add('animate-snapshot-fade');
-          }
-        } else {
-          item.classList.add('hidden');
-          item.classList.remove('animate-snapshot-fade');
-        }
-        masonry.appendChild(item);
-      });
-
-      if (viewMoreBtn && fadeOverlay) {
-        if (visibleCount >= items.length) {
-          fadeOverlay.classList.add('opacity-0', 'pointer-events-none');
-          wrapper?.classList.remove('pb-[90px]');
-          setTimeout(() => {
-            fadeOverlay.style.display = 'none';
-          }, 400);
-        } else {
-          wrapper?.classList.add('pb-[90px]');
-          fadeOverlay.style.display = 'flex';
-          fadeOverlay.classList.remove('opacity-0', 'pointer-events-none');
-        }
-      }
-    };
-
-    applyVisibility();
-
-    // Progressive "View More" click handler: reveals 2 on mobile, 6 (2 rows) on desktop
-    if (viewMoreBtn && fadeOverlay) {
-      viewMoreBtn.onclick = () => {
-        const batchSize = isMobileQuery.matches ? 2 : 6;
-        const prevCount = visibleCount;
-        visibleCount = Math.min(items.length, visibleCount + batchSize);
-        applyVisibility(prevCount);
-      };
-    }
-
-    // Viewport resize/orientation change listener
-    isMobileQuery.addEventListener('change', (e) => {
-      if (!e.matches && visibleCount < 6) {
-        visibleCount = 6;
-        applyVisibility();
-      }
-    });
-
-    // Lightbox modal functions
     function openModal(src: string) {
       if (!modal || !modalImg) return;
       modalImg.src = src;
@@ -238,7 +213,6 @@ const shuffledShots = [...shots].sort(() => Math.random() - 0.5);
       }, 300);
     }
 
-    // Attach click listeners to all snapshot cards
     items.forEach((item) => {
       item.onclick = () => {
         const src = item.dataset.src || '';
@@ -253,13 +227,17 @@ const shuffledShots = [...shots].sort(() => Math.random() - 0.5);
       };
     }
 
-    document.onkeydown = (e) => {
+    if (keydownHandler) {
+      document.removeEventListener('keydown', keydownHandler);
+    }
+    keydownHandler = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && modal && !modal.classList.contains('opacity-0')) {
         closeModal();
       }
     };
+    document.addEventListener('keydown', keydownHandler);
   }
 
-  setupSnapshotsGallery();
-  document.addEventListener('astro:page-load', setupSnapshotsGallery);
+  setupSnapshotsModal();
+  document.addEventListener('astro:page-load', setupSnapshotsModal);
 </script>
