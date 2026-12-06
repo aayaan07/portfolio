@@ -11,13 +11,14 @@ interface Props {
 const {
   title = 'Aayaan Kumar — Software Engineer / Gamer / Editor',
   description = 'Crafting intuitive digital products at the intersection of engineering rigor and meticulous interaction design. Second-year CS student architecting resilient web systems, open-source tooling, and tactile design languages.',
-  image = '/avatar.png',
+  image = '/preview.png',
   canonicalURL,
 } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://aayaankumar.com';
 const canonical = canonicalURL || `${siteUrl}/`;
 const ogImage = image.startsWith('http') ? image : `${siteUrl}${image.startsWith('/') ? '' : '/'}${image}`;
+const personImage = `${siteUrl}/avatar.png`;
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -29,7 +30,7 @@ const personSchema = {
       jobTitle: 'Software Engineer',
       description: description,
       url: siteUrl,
-      image: ogImage,
+      image: personImage,
       alumniOf: {
         '@type': 'CollegeOrUniversity',
         name: 'IILM University',
@@ -119,6 +120,11 @@ const personSchema = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aayaan Kumar — Software Engineer portfolio preview" />
     <meta property="og:site_name" content="Aayaan Kumar" />
 
     <!-- Twitter / X -->
@@ -127,6 +133,7 @@ const personSchema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Aayaan Kumar — Software Engineer portfolio preview" />
     <meta name="twitter:creator" content="@aayaan_07" />
 
     <!-- Structured Data (JSON-LD) for Google, Perplexity, & LLM Knowledge Graphs -->
